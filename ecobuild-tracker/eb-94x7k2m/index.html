@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Project Permit Tracker</title>
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23143d29'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EPT%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-page: #eef5f0;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f7faf8;
+      --forest-900: #143d29;
+      --forest-800: #1b4d34;
+      --forest-700: #256444;
+      --forest-100: #dcece2;
+      --amber-600: #d97706;
+      --amber-500: #e88d2a;
+      --amber-100: #fef3c7;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(20, 61, 41, 0.05);
+      --shadow-md: 0 10px 25px rgba(20, 61, 41, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(160deg, #e6f2eb 0%, #f3f7f4 55%, #eef2f6 100%);
+      min-height: 100vh;
+      color: var(--slate-700);
+      line-height: 1.5;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--forest-900), var(--forest-700));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(20, 61, 41, 0.22);
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--forest-900);
+      letter-spacing: -0.02em;
+    }
+
+    .header-sub {
+      font-size: 0.85rem;
+      color: var(--slate-500);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .view-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--forest-100);
+      color: var(--forest-900);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .view-pill.admin {
+      background: var(--amber-100);
+      color: var(--amber-600);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .month-badge {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--bg-subtle) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23143d29' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center;
+      border: 1px solid var(--slate-200);
+      color: var(--forest-900);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 34px 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .month-badge:hover {
+      border-color: var(--forest-700);
+    }
+
+    .month-badge:focus {
+      outline: none;
+      border-color: var(--forest-800);
+      box-shadow: 0 0 0 3px rgba(20, 61, 41, 0.12);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--slate-200);
+      color: var(--slate-500);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--forest-800);
+      color: var(--forest-900);
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-surface);
+      padding: 5px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--slate-500);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--forest-900);
+      color: #ffffff;
+    }
+
+    .filter-select {
+      background: var(--bg-surface);
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    .status-banner {
+      text-align: center;
+      padding: 32px;
+      color: var(--slate-500);
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      font-weight: 600;
+    }
+
+    /* Project Cards */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .project-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      border-left: 4px solid var(--forest-800);
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 24px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .project-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-right: 20px;
+      border-right: 1px solid var(--slate-100);
+    }
+
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--forest-900);
+      line-height: 1.35;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .meta-list {
+      list-style: none;
+      font-size: 0.78rem;
+      color: var(--slate-500);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .meta-list strong {
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+
+    /* Circular Progress Ring */
+    .progress-ring-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .progress-ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 68px;
+      height: 68px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--slate-200);
+      stroke-width: 6.5;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: var(--forest-800);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--forest-900);
+    }
+
+    /* Document Checklist Grid */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px 14px;
+      align-content: center;
+    }
+
+    .doc-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--slate-100);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .doc-item:hover {
+      background: #ffffff;
+      border-color: var(--forest-100);
+    }
+
+    .doc-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--slate-700);
+    }
+
+    .doc-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-del-doc {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .btn-del-doc:hover {
+      color: #dc2626;
+      background: #fef2f2;
+    }
+
+    body.admin-mode .btn-del-doc {
+      display: inline-block;
+    }
+
+    .status-badge {
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .status-DONE,
+    .status-RECEIVED {
+      background: var(--forest-800);
+      color: #ffffff;
+    }
+
+    .status-FOR_RECEIVING {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .status-PENDING {
+      background: var(--amber-500);
+      color: #ffffff;
+    }
+
+    .status-NA {
+      background: #cbd5e1;
+      color: #334155;
+    }
+
+    body.admin-mode .status-badge {
+      cursor: pointer;
+    }
+
+    body.admin-mode .status-badge:hover {
+      transform: scale(1.06);
+    }
+
+    .card-admin-actions {
+      display: none;
+      margin-top: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    body.admin-mode .card-admin-actions {
+      display: flex;
+    }
+
+    .btn-add-doc {
+      background: transparent;
+      border: 1px solid var(--forest-700);
+      color: var(--forest-800);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-add-doc:hover {
+      background: var(--forest-100);
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete:hover {
+      background: #fef2f2;
+      border-color: #dc2626;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--forest-100);
+      color: var(--forest-900);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+
+    .summary-card {
+      background: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(20, 61, 41, 0.08);
+      overflow-x: auto;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .summary-table th {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--forest-900);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--bg-subtle);
+    }
+
+    .summary-table th:not(:first-child),
+    .summary-table td:not(:first-child) {
+      text-align: center;
+      width: 140px;
+    }
+
+    .summary-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .summary-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--forest-900);
+      text-transform: uppercase;
+    }
+
+    /* Add Button (Admin Mode Only) */
+    .add-project-bar {
+      display: none;
+      margin-top: 20px;
+    }
+
+    body.admin-mode .add-project-bar {
+      display: flex;
+    }
+
+    .btn-add {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--forest-900);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 440px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal h2 {
+      font-size: 1.1rem;
+      color: var(--forest-900);
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--slate-200);
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* Tablet Breakpoint */
+    @media (max-width: 960px) {
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .project-info {
+        border-right: none;
+        border-bottom: 1px solid var(--slate-100);
+        padding-right: 0;
+        padding-bottom: 16px;
+      }
+
+      .docs-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Mobile Phone Breakpoint */
+    @media (max-width: 560px) {
+      body {
+        padding: 14px 10px 48px;
+      }
+
+      .header {
+        padding: 16px;
+      }
+
+      .header h1 {
+        font-size: 1.08rem;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .tabs {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .tab-btn {
+        padding: 10px 8px;
+        font-size: 0.78rem;
+        text-align: center;
+      }
+
+      .controls-bar>div,
+      .filter-select {
+        width: 100%;
+      }
+
+      .project-card {
+        padding: 16px;
+        gap: 16px;
+      }
+
+      .docs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .doc-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .btn-del-doc {
+        display: none;
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 0.95rem;
+        font-weight: 700;
+        line-height: 1;
+        padding: 2px 4px;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .btn-del-doc:hover {
+        color: #dc2626;
+        background: #fef2f2;
+      }
+
+      body.admin-mode .btn-del-doc {
+        display: inline-block;
+      }
+
+      .status-badge {
+        padding: 6px 12px;
+        font-size: 0.72rem;
+      }
+
+      .add-project-bar .btn-add {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand-group">
+        <div class="brand-badge">PT</div>
+        <div>
+          <h1>PROJECT PERMIT TRACKER</h1>
+          <div class="header-sub">
+            <span id="syncText">Compliance &amp; Regulatory Dashboard</span>
+            <span id="modeBadge" class="view-pill">View Only</span>
+          </div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <select id="monthSelect" class="month-badge" aria-label="Select Month"></select>
+        <button type="button" id="toggleAdminBtn" class="btn-ghost">Admin Mode</button>
+      </div>
+    </header>
+
+    <div class="controls-bar">
+      <div class="tabs">
+        <button type="button" class="tab-btn" data-stage="summary">SUMMARY</button>
+        <button type="button" class="tab-btn active" data-stage="install">PERMIT TO INSTALL</button>
+        <button type="button" class="tab-btn" data-stage="operate">PERMIT TO OPERATE</button>
+      </div>
+    </div>
+
+    <main id="projectList" class="project-list">
+      <div class="status-banner">Loading permit records...</div>
+    </main>
+
+    <div class="add-project-bar">
+      <button type="button" id="openModalBtn" class="btn-add">+ Add New Project</button>
+    </div>
+  </div>
+
+  <div id="projectModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>Add Project to Tracker</h2>
+      <form id="addProjectForm">
+        <div class="form-group">
+          <label for="inpTitle">Project Title</label>
+          <input type="text" id="inpTitle" placeholder="e.g., BACK-UP GENERATOR FOR TARLAC" required />
+        </div>
+        <div class="form-group">
+          <label for="inpLocation">Location</label>
+          <input type="text" id="inpLocation" placeholder="e.g., MOOG TARLAC" required />
+        </div>
+        <div class="form-group">
+          <label for="inpStart">Project Start (MM/DD/YY)</label>
+          <input type="text" id="inpStart" placeholder="e.g., 12/15/26" pattern="\d{2}/\d{2}/\d{2}"
+            title="Use MM/DD/YY format (e.g., 12/15/26)" required />
+        </div>
+        <div class="form-group">
+          <label for="inpEnd">Project End (MM/DD/YY)</label>
+          <input type="text" id="inpEnd" placeholder="e.g., 01/14/27" pattern="\d{2}/\d{2}/\d{2}"
+            title="Use MM/DD/YY format (e.g., 01/14/27)" required />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="closeModalBtn" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-add">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Leave blank ("") for local-only testing; paste your Google Apps Script /exec URL to sync live
+    const API_URL = "https://script.google.com/macros/s/AKfycbxrCT83eKGYMWUUjUrb6QfMWwl44_Dkv8q9eBtvmIZNjUNvACY68p1b-ONiOnmzQ0Cl/exec";
+
+    const INSTALL_TEMPLATE = [
+      "PERMIT FORMS", "DATA SHEETS", "PCAB",
+      "CERT. OF REGISTRATION", "BILL OF QUANTITY", "CSHP",
+      "PRC & PTR", "TECHNICAL SPECS", "ECC",
+      "PLANS / DRAWINGS", "DESIGN CALCULATIONS", "LETTER OF APPLICATION"
+    ];
+
+    const OPERATE_TEMPLATE = [
+      "AS-BUILT PLANS", "DATA SHEETS", "LETTER OF APPLICATION",
+      "CERT. OF COMPLETION", "PROJECT SAFETY REPORT", "DESIGN CALCULATIONS",
+      "ACCEPTANCE REPORT", "BUILDING PERMITS", "CSCR",
+      "SOA & OR"
+    ];
+
+    const SAMPLE_PROJECTS = [
+      {
+        id: 1,
+        stage: "install",
+        title: "BACK-UP GENERATOR FOR TARLAC (MOOG)",
+        location: "MOOG TARLAC",
+        start: "12/15/26",
+        end: "01/14/27",
+        office: "PEZA & DOLE",
+        docs: [
+          { name: "PERMIT FORMS", status: "PENDING" },
+          { name: "DATA SHEETS", status: "PENDING" },
+          { name: "PCAB", status: "PENDING" },
+          { name: "CERT. OF REGISTRATION", status: "DONE" },
+          { name: "BILL OF QUANTITY", status: "DONE" },
+          { name: "CSHP", status: "DONE" },
+          { name: "PRC & PTR", status: "DONE" },
+          { name: "TECHNICAL SPECS", status: "DONE" },
+          { name: "ECC", status: "DONE" },
+          { name: "PLANS / DRAWINGS", status: "NA" },
+          { name: "DESIGN CALCULATIONS", status: "NA" },
+          { name: "LETTER OF APPLICATION", status: "NA" }
+        ]
+      },
+      {
+        id: 2,
+        stage: "install",
+        title: "MU FOR 3Q26 TIPI FDSOT + TAPER",
+        location: "TEXAS INS.",
+        start: "12/15/26",
+        end: "01/14/27",
+        office: "PEZA",
+        docs: [
+          { name: "PERMIT FORMS", status: "PENDING" },
+          { name: "DATA SHEETS", status: "PENDING" },
+          { name: "PCAB", status: "PENDING" },
+          { name: "CERT. OF REGISTRATION", status: "DONE" },
+          { name: "BILL OF QUANTITY", status: "DONE" },
+          { name: "CSHP", status: "DONE" },
+          { name: "PRC & PTR", status: "DONE" },
+          { name: "TECHNICAL SPECS", status: "DONE" },
+          { name: "ECC", status: "DONE" },
+          { name: "PLANS / DRAWINGS", status: "NA" },
+          { name: "DESIGN CALCULATIONS", status: "NA" },
+          { name: "LETTER OF APPLICATION", status: "NA" }
+        ]
+      },
+      {
+        id: 3,
+        stage: "operate",
+        title: "BACK-UP GENERATOR FOR TARLAC (MOOG)",
+        location: "MOOG TARLAC",
+        start: "12/15/26",
+        end: "01/14/27",
+        office: "PEZA & DOLE",
+        docs: [
+          { name: "AS-BUILT PLANS", status: "PENDING" },
+          { name: "DATA SHEETS", status: "PENDING" },
+          { name: "LETTER OF APPLICATION", status: "PENDING" },
+          { name: "CERT. OF COMPLETION", status: "DONE" },
+          { name: "PROJECT SAFETY REPORT", status: "DONE" },
+          { name: "DESIGN CALCULATIONS", status: "DONE" },
+          { name: "ACCEPTANCE REPORT", status: "DONE" },
+          { name: "BUILDING PERMITS", status: "DONE" },
+          { name: "CSCR", status: "NA" },
+          { name: "SOA & OR", status: "NA" }
+        ]
+      },
+      {
+        id: 4,
+        stage: "operate",
+        title: "MU FOR 3Q26 TIPI FDSOT + TAPER",
+        location: "TEXAS INS.",
+        start: "12/15/26",
+        end: "01/14/27",
+        office: "PEZA",
+        docs: [
+          { name: "AS-BUILT PLANS", status: "PENDING" },
+          { name: "DATA SHEETS", status: "PENDING" },
+          { name: "LETTER OF APPLICATION", status: "PENDING" },
+          { name: "CERT. OF COMPLETION", status: "DONE" },
+          { name: "PROJECT SAFETY REPORT", status: "DONE" },
+          { name: "DESIGN CALCULATIONS", status: "DONE" },
+          { name: "ACCEPTANCE REPORT", status: "DONE" },
+          { name: "BUILDING PERMITS", status: "DONE" },
+          { name: "CSCR", status: "NA" },
+          { name: "SOA & OR", status: "NA" }
+        ]
+      }
+    ];
+
+    let projectsData = [];
+    let currentStage = "install";
+    let adminPin = "";
+
+    const projectListEl = document.getElementById("projectList");
+    const modeBadgeEl = document.getElementById("modeBadge");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+    const syncTextEl = document.getElementById("syncText");
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pin));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function loadProjects() {
+      if (!API_URL) {
+        projectsData = JSON.parse(JSON.stringify(SAMPLE_PROJECTS));
+        syncTextEl.textContent = "Local Preview Mode";
+        render();
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        projectsData = data.projects || [];
+        syncTextEl.textContent = "Connected to Live Sheet";
+        render();
+      } catch (err) {
+        projectListEl.innerHTML = `<div class="status-banner">Could not connect to database. Check your API_URL.</div>`;
+      }
+    }
+
+    async function saveToBackend(body) {
+      if (!API_URL) {
+        syncTextEl.textContent = "Local Mode (Changes not synced to Sheet)";
+        return;
+      }
+
+      syncTextEl.textContent = "Saving to Google Sheet...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ ...body, pin: adminPin })
+        });
+        const result = await res.json();
+        if (result.status !== "ok") {
+          alert(result.message || "Unauthorized: Wrong Admin PIN.");
+          adminPin = "";
+          monthSelectEl.addEventListener("change", render);
+
+          updateAdminUI();
+          await loadProjects();
+        } else {
+          syncTextEl.textContent = "All changes saved";
+        }
+      } catch (err) {
+        alert("Network error while saving.");
+      }
+    }
+
+    function updateAdminUI() {
+      const isAdmin = Boolean(adminPin);
+      document.body.classList.toggle("admin-mode", isAdmin);
+      modeBadgeEl.textContent = isAdmin ? "Edit Mode" : "View Only";
+      modeBadgeEl.classList.toggle("admin", isAdmin);
+      toggleAdminBtn.textContent = isAdmin ? "Exit Edit Mode" : "Admin Mode";
+    }
+
+    function calcCompletion(docs) {
+      const applicable = docs.filter(d => d.name !== "__SUMMARY_RECEIVED__" && d.status !== "NA");
+      if (applicable.length === 0) return 100;
+      const doneCount = applicable.filter(d => d.status === "DONE").length;
+      return Math.round((doneCount / applicable.length) * 100);
+    }
+
+    function getSummaryStatus(project) {
+      const entry = project.docs.find(d => d.name === "__SUMMARY_RECEIVED__");
+      if (entry && entry.status === "RECEIVED") return "RECEIVED";
+      return calcCompletion(project.docs) === 100 ? "FOR_RECEIVING" : "PENDING";
+    }
+
+    async function toggleSummaryStatus(projectId) {
+      if (!adminPin) return;
+      const project = projectsData.find(p => p.id === projectId);
+      if (!project) return;
+      let entry = project.docs.find(d => d.name === "__SUMMARY_RECEIVED__");
+      if (!entry) {
+        entry = { name: "__SUMMARY_RECEIVED__", status: "RECEIVED" };
+        project.docs.push(entry);
+      } else {
+        entry.status = entry.status === "RECEIVED" ? "PENDING" : "RECEIVED";
+      }
+      render();
+      await saveToBackend({ action: "update", id: project.id, docs: project.docs });
+    }
+
+    async function cycleStatus(projectId, docIndex) {
+      if (!adminPin) return;
+      const order = ["PENDING", "DONE", "NA"];
+      const project = projectsData.find(p => p.id === projectId);
+      const current = project.docs[docIndex].status;
+      project.docs[docIndex].status = order[(order.indexOf(current) + 1) % order.length];
+      render();
+      await saveToBackend({ action: "update", id: project.id, docs: project.docs });
+    }
+
+    async function addDocument(projectId) {
+      if (!adminPin) return;
+      const name = prompt("Enter new document name:");
+      if (!name || !name.trim()) return;
+      const project = projectsData.find(p => p.id === projectId);
+      if (!project) return;
+      project.docs.push({ name: name.trim().toUpperCase(), status: "PENDING" });
+      render();
+      await saveToBackend({ action: "update", id: project.id, docs: project.docs });
+    }
+
+    async function deleteDocument(projectId, docIndex) {
+      if (!adminPin) return;
+      const project = projectsData.find(p => p.id === projectId);
+      if (!project) return;
+      const docName = project.docs[docIndex]?.name || "this document";
+      if (!confirm(`Remove "${docName}"?`)) return;
+      project.docs.splice(docIndex, 1);
+      render();
+      await saveToBackend({ action: "update", id: project.id, docs: project.docs });
+    }
+
+    async function deleteProject(projectId) {
+      if (!adminPin) return;
+      if (!confirm("Delete this project? This cannot be undone.")) return;
+      projectsData = projectsData.filter(p => p.id !== projectId);
+      render();
+      await saveToBackend({ action: "delete", id: projectId });
+    }
+
+    function parseProjectDate(val) {
+      const s = String(val || "").trim();
+      const mdy = s.match(/^(\d{2})\/(\d{2})\/(\d{2})$/);
+      if (mdy) return new Date(2000 + Number(mdy[3]), Number(mdy[1]) - 1, Number(mdy[2]));
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function formatDateShort(val) {
+      const d = parseProjectDate(val);
+      if (!d) return val;
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const yy = String(d.getFullYear()).slice(-2);
+      return `${mm}/${dd}/${yy}`;
+    }
+
+    function matchesSelectedMonth(project) {
+      const [monthName, yearStr] = monthSelectEl.value.split(" ");
+      const mIdx = MONTHS.indexOf(monthName);
+      const year = Number(yearStr);
+      const pStart = parseProjectDate(project.start);
+      if (!pStart) return true;
+      return pStart.getFullYear() === year && pStart.getMonth() === mIdx;
+    }
+
+    function render() {
+      document.getElementById("openModalBtn").style.display =
+        currentStage === "summary" ? "none" : "";
+
+      if (currentStage === "summary") {
+        const byTitle = new Map();
+        projectsData.filter(matchesSelectedMonth).forEach(p => {
+          if (!byTitle.has(p.title)) {
+            byTitle.set(p.title, { title: p.title, install: null, operate: null });
+          }
+          const entry = byTitle.get(p.title);
+          entry[p.stage] = { id: p.id, status: getSummaryStatus(p) };
+        });
+
+        const rows = Array.from(byTitle.values());
+        if (rows.length === 0) {
+          projectListEl.innerHTML = `<div class="status-banner">No projects for this month yet.</div>`;
+          return;
+        }
+
+        const badge = item => {
+          if (!item) return `<span style="color:var(--slate-500);font-weight:700;">—</span>`;
+          const label = item.status === "FOR_RECEIVING" ? "FOR RECEIVING" : item.status;
+          return `<button type="button" class="status-badge status-${item.status}" onclick="toggleSummaryStatus(${item.id})">${label}</button>`;
+        };
+
+        projectListEl.innerHTML = `
+          <div class="summary-card">
+            <table class="summary-table">
+              <thead>
+                <tr>
+                  <th>PROJECT TITLE</th>
+                  <th>PTI</th>
+                  <th>PTO</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td class="summary-title">${r.title}</td>
+                    <td>${badge(r.install)}</td>
+                    <td>${badge(r.operate)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = projectsData.filter(
+        p => p.stage === currentStage && matchesSelectedMonth(p)
+      );
+
+      if (filtered.length === 0) {
+        projectListEl.innerHTML = `<div class="status-banner">No projects in this tab yet.</div>`;
+        return;
+      }
+
+      const radius = 28;
+      const circumference = 2 * Math.PI * radius;
+
+      projectListEl.innerHTML = filtered.map(project => {
+        const pct = calcCompletion(project.docs);
+        const offset = circumference - (pct / 100) * circumference;
+
+        const docsHtml = project.docs.map((doc, idx) => {
+          if (doc.name === "__SUMMARY_RECEIVED__") return "";
+          const label = doc.status === "NA" ? "N/A" : doc.status;
+          return `
+            <div class="doc-item">
+              <span class="doc-name">${doc.name}</span>
+              <div class="doc-actions">
+                <button
+                  type="button"
+                  class="status-badge status-${doc.status}"
+                  onclick="cycleStatus(${project.id}, ${idx})"
+                >${label}</button>
+                <button
+                  type="button"
+                  class="btn-del-doc"
+                  title="Remove document"
+                  onclick="deleteDocument(${project.id}, ${idx})"
+                >&times;</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const stageLabel = currentStage === "summary"
+          ? `<span class="stage-pill">${project.stage === "install" ? "PERMIT TO INSTALL" : "PERMIT TO OPERATE"}</span>`
+          : "";
+
+        return `
+          <article class="project-card">
+            <div class="project-info">
+              ${stageLabel}
+              <h2 class="project-title">${project.title}</h2>
+              <div class="meta-row">
+                <ul class="meta-list">
+                  <li><strong>LOCATION:</strong> ${project.location}</li>
+                  <li><strong>PROJECT START:</strong> ${formatDateShort(project.start)}</li>
+                  <li><strong>PROJECT END:</strong> ${formatDateShort(project.end)}</li>
+                </ul>
+                <div class="progress-ring-wrap" aria-label="Completion ${pct}%">
+                  <svg viewBox="0 0 68 68">
+                    <circle class="ring-bg" cx="34" cy="34" r="${radius}"></circle>
+                    <circle
+                      class="ring-fill"
+                      cx="34"
+                      cy="34"
+                      r="${radius}"
+                      stroke-dasharray="${circumference}"
+                      stroke-dashoffset="${offset}"
+                    ></circle>
+                  </svg>
+                  <div class="ring-text">${pct}%</div>
+                </div>
+              </div>
+              <div class="card-admin-actions">
+                <button type="button" class="btn-add-doc" onclick="addDocument(${project.id})">+ Add Document</button>
+                <button type="button" class="btn-delete" onclick="deleteProject(${project.id})">Delete Project</button>
+              </div>
+            </div>
+            <div class="docs-grid">${docsHtml}</div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentStage = btn.dataset.stage;
+        render();
+      });
+    });
+
+    toggleAdminBtn.addEventListener("click", async () => {
+      if (adminPin) {
+        adminPin = "";
+      } else {
+        const entered = prompt("Enter Admin PIN to edit:");
+        if (entered && entered.trim()) {
+          adminPin = await hashPin(entered.trim());
+        }
+      }
+      updateAdminUI();
+    });
+
+    const modal = document.getElementById("projectModal");
+    document.getElementById("openModalBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeModalBtn").addEventListener("click", () => modal.classList.remove("open"));
+
+    document.getElementById("addProjectForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const template = currentStage === "install" ? INSTALL_TEMPLATE : OPERATE_TEMPLATE;
+      const newProject = {
+        id: Date.now(),
+        stage: currentStage,
+        title: document.getElementById("inpTitle").value.trim().toUpperCase(),
+        location: document.getElementById("inpLocation").value.trim().toUpperCase(),
+        start: document.getElementById("inpStart").value.trim().toUpperCase(),
+        end: document.getElementById("inpEnd").value.trim().toUpperCase(),
+        docs: template.map(name => ({ name, status: "PENDING" }))
+      };
+      projectsData.push(newProject);
+      e.target.reset();
+      modal.classList.remove("open");
+      render();
+      await saveToBackend({ action: "add", project: newProject });
+    });
+
+    const monthSelectEl = document.getElementById("monthSelect");
+    const MONTHS = [
+      "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+      "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+    ];
+    for (let y = 2026; y <= 2030; y++) {
+      const startM = y === 2026 ? 11 : 0;
+      for (let m = startM; m < 12; m++) {
+        const label = `${MONTHS[m]} ${y}`;
+        const opt = document.createElement("option");
+        opt.value = label;
+        opt.textContent = label;
+        monthSelectEl.appendChild(opt);
+      }
+    }
+
+    monthSelectEl.addEventListener("change", render);
+
+    updateAdminUI();
+    loadProjects();
+  </script>
+</body>
+
+</html>
