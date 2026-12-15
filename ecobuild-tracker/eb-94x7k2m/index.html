@@ -773,6 +773,10 @@
           <input type="text" id="inpEnd" placeholder="e.g., 01/14/27" pattern="\d{2}/\d{2}/\d{2}"
             title="Use MM/DD/YY format (e.g., 01/14/27)" required />
         </div>
+        <div class="form-group">
+          <label for="inpOffice">Office</label>
+          <input type="text" id="inpOffice" placeholder="e.g., PEZA & DOLE" />
+        </div>
         <div class="modal-actions">
           <button type="button" id="closeModalBtn" class="btn-ghost">Cancel</button>
           <button type="submit" class="btn-add">Save Project</button>
@@ -960,11 +964,27 @@
       toggleAdminBtn.textContent = isAdmin ? "Exit Edit Mode" : "Admin Mode";
     }
 
+    const META_DOC_NAMES = new Set(["__SUMMARY_RECEIVED__", "__OFFICE__"]);
+
     function calcCompletion(docs) {
-      const applicable = docs.filter(d => d.name !== "__SUMMARY_RECEIVED__" && d.status !== "NA");
+      const applicable = docs.filter(d => !META_DOC_NAMES.has(d.name) && d.status !== "NA");
       if (applicable.length === 0) return 100;
       const doneCount = applicable.filter(d => d.status === "DONE").length;
       return Math.round((doneCount / applicable.length) * 100);
+    }
+
+    function getOffice(project) {
+      const entry = project.docs.find(d => d.name === "__OFFICE__");
+      return entry ? entry.status : (project.office || "");
+    }
+
+    function setOffice(project, officeVal) {
+      let entry = project.docs.find(d => d.name === "__OFFICE__");
+      if (entry) {
+        entry.status = officeVal;
+      } else if (officeVal) {
+        project.docs.push({ name: "__OFFICE__", status: officeVal });
+      }
     }
 
     function getSummaryStatus(project) {
@@ -1122,7 +1142,7 @@
         const offset = circumference - (pct / 100) * circumference;
 
         const docsHtml = project.docs.map((doc, idx) => {
-          if (doc.name === "__SUMMARY_RECEIVED__") return "";
+          if (META_DOC_NAMES.has(doc.name)) return "";
           const label = doc.status === "NA" ? "N/A" : doc.status;
           return `
             <div class="doc-item">
@@ -1158,6 +1178,7 @@
                   <li><strong>LOCATION:</strong> ${project.location}</li>
                   <li><strong>PROJECT START:</strong> ${formatDateShort(project.start)}</li>
                   <li><strong>PROJECT END:</strong> ${formatDateShort(project.end)}</li>
+                  ${getOffice(project) ? `<li><strong>OFFICE:</strong> ${getOffice(project)}</li>` : ""}
                 </ul>
                 <div class="progress-ring-wrap" aria-label="Completion ${pct}%">
                   <svg viewBox="0 0 68 68">
@@ -1228,6 +1249,7 @@
       document.getElementById("inpLocation").value = project.location;
       document.getElementById("inpStart").value = formatDateShort(project.start);
       document.getElementById("inpEnd").value = formatDateShort(project.end);
+      document.getElementById("inpOffice").value = getOffice(project);
       modal.classList.add("open");
     }
 
@@ -1242,6 +1264,7 @@
       const location = document.getElementById("inpLocation").value.trim().toUpperCase();
       const start = document.getElementById("inpStart").value.trim().toUpperCase();
       const end = document.getElementById("inpEnd").value.trim().toUpperCase();
+      const office = document.getElementById("inpOffice").value.trim().toUpperCase();
 
       if (editingProjectId) {
         const project = projectsData.find(p => p.id === editingProjectId);
@@ -1250,6 +1273,7 @@
           project.location = location;
           project.start = start;
           project.end = end;
+          setOffice(project, office);
         }
         const idToSave = editingProjectId;
         editingProjectId = null;
@@ -1257,10 +1281,15 @@
         modal.classList.remove("open");
         render();
         await saveToBackend({ action: "edit", id: idToSave, title, location, start, end });
+        if (project) {
+          await saveToBackend({ action: "update", id: idToSave, docs: project.docs });
+        }
         return;
       }
 
       const template = currentStage === "install" ? INSTALL_TEMPLATE : OPERATE_TEMPLATE;
+      const docs = template.map(name => ({ name, status: "PENDING" }));
+      if (office) docs.push({ name: "__OFFICE__", status: office });
       const newProject = {
         id: Date.now(),
         stage: currentStage,
@@ -1268,7 +1297,7 @@
         location,
         start,
         end,
-        docs: template.map(name => ({ name, status: "PENDING" }))
+        docs
       };
       projectsData.push(newProject);
       e.target.reset();
